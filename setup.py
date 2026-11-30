@@ -22,7 +22,7 @@ def read_description() -> str:
 setup(
     name='drux',
     packages=[
-        'drux', ],
+        'drux', 'drux.models', ],
     version='0.6',
     description='Drux: Drug Release Analysis Framework',
     long_description=read_description(),

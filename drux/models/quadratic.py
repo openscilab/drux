@@ -2,7 +2,7 @@
 """Drux quadratic model implementation."""
 
 from .base_model import DrugReleaseModel
-from .messages import ERROR_QUADRATIC_INITIAL_AMOUNT
+from ..messages import ERROR_QUADRATIC_INITIAL_AMOUNT
 from dataclasses import dataclass
 
 
