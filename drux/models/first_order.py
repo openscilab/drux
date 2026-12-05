@@ -2,7 +2,7 @@
 """Drux first-order model implementation."""
 from math import exp
 from .base_model import DrugReleaseModel
-from .messages import ERROR_FIRST_ORDER_INITIAL_AMOUNT, ERROR_FIRST_ORDER_RELEASE_RATE
+from ..messages import ERROR_FIRST_ORDER_INITIAL_AMOUNT, ERROR_FIRST_ORDER_RELEASE_RATE
 from dataclasses import dataclass
 
 

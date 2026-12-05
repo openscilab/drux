@@ -2,7 +2,7 @@
 """Drux Korsmeyer-Peppas-1 model implementation."""
 
 from .base_model import DrugReleaseModel
-from .messages import (
+from ..messages import (
     ERROR_KORSMEYER_PEPPAS_1_INITIAL_AMOUNT,
     ERROR_KORSMEYER_PEPPAS_1_RELEASE_RATE,
     ERROR_KORSMEYER_PEPPAS_1_RELEASE_EXPONENT,

@@ -10,15 +10,17 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
 import numpy as np
 from scipy.optimize import curve_fit
 
-from .base_model import DrugReleaseModel
-from .cubic import CubicModel
-from .first_order import FirstOrderModel
-from .higuchi import HiguchiModel
-from .hopfenberg import HopfenbergModel
-from .korsmeyer_peppas_1 import KorsmeyerPeppas1Model
-from .quadratic import QuadraticModel
-from .weibull import WeibullModel
-from .zero_order import ZeroOrderModel
+from .models import (
+    DrugReleaseModel,
+    CubicModel,
+    FirstOrderModel,
+    HiguchiModel,
+    HopfenbergModel,
+    KorsmeyerPeppas1Model,
+    QuadraticModel,
+    WeibullModel,
+    ZeroOrderModel,
+)
 from .params import DEFAULT_BOUNDS, DEFAULT_INITIAL_GUESS
 from .messages import (
     ERROR_UNKNOWN_MODEL,

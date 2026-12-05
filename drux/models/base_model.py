@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from dataclasses import asdict
 from typing import Any, Optional
 
-from .messages import (
+from ..messages import (
     ERROR_TARGET_RELEASE_RANGE,
     ERROR_DURATION_TIME_STEP_POSITIVE,
     ERROR_TIME_STEP_GREATER_THAN_DURATION,

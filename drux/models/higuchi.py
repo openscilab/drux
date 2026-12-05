@@ -2,7 +2,7 @@
 """Drux Higuchi model implementation."""
 
 from .base_model import DrugReleaseModel
-from .messages import (
+from ..messages import (
     ERROR_INVALID_DIFFUSION,
     ERROR_INVALID_CONCENTRATION,
     ERROR_INVALID_SOLUBILITY,

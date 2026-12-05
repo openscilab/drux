@@ -2,7 +2,7 @@
 """Drux Hopfenberg model implementation."""
 
 from .base_model import DrugReleaseModel
-from .messages import (
+from ..messages import (
     ERROR_INVALID_EROSION_CONSTANT,
     ERROR_INVALID_INITIAL_RADIUS,
     ERROR_INVALID_GEOMETRY_FACTOR,

@@ -2,7 +2,7 @@
 """Drux Weibull model implementation."""
 
 from .base_model import DrugReleaseModel
-from .messages import (
+from ..messages import (
     ERROR_WEIBULL_SCALE_PARAMETER,
     ERROR_RELEASABLE_AMOUNT,
     ERROR_WEIBULL_SHAPE_PARAMETER,
