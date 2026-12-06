@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `models` module
 ### Changed
 - Model files moved to `drux/models`
+- Test system modified
 ## [0.6] - 2026-11-16
 ### Added
 - Quadratic model
