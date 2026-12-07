@@ -56,6 +56,12 @@ ERROR_KORSMEYER_PEPPAS_1_INITIAL_AMOUNT = "Initial amount of drug in the solutio
 ERROR_KORSMEYER_PEPPAS_1_RELEASE_RATE = "Release rate constant (k) must be non-negative."
 ERROR_KORSMEYER_PEPPAS_1_RELEASE_EXPONENT = "Release exponent (n) must be positive."
 
+# Error messages for Korsmeyer-Peppas-2
+ERROR_KORSMEYER_PEPPAS_2_DIFFUSIVITY = "Diffusivity (D) must be non-negative."
+ERROR_KORSMEYER_PEPPAS_2_LENGTH = "Half-thickness or radius (L) must not be zero."
+ERROR_KORSMEYER_PEPPAS_2_RELEASE_EXPONENT = "Release exponent (n) must be non-negative."
+ERROR_KORSMEYER_PEPPAS_2_GEOMETRY = "Geometry (geometry) must be 1 (slab), 2 (cylinder), or 3 (sphere)."
+
 # Error messages for curve fitting
 ERROR_UNKNOWN_MODEL = "Unknown model '{model_name}'. Available models: {available_models}."
 ERROR_TIME_RELEASE_LENGTH_MISMATCH = "Time and release profile must have the same length."
