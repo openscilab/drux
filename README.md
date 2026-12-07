@@ -236,6 +236,36 @@ For cylindrical tablets, $n \le 0.45$ shows Fickian diffusion, $0.45 < n < 0.89$
 2. Microcapsules and microspheres
 3. Identification of the drug release mechanism
 
+### Korsmeyer-Peppas-2
+The Korsmeyer-Peppas-2 model is the physical form of the Korsmeyer-Peppas model. It calculates the release rate constant from the drug diffusivity and the size and the geometry of the device, instead of fitting it. For a slab and $n = 0.5$, it is the short-time solution of Fick's second law. For a cylinder and a sphere, it keeps the first term of the short-time solution. This model also supports an initial amount of drug in the solution, $M_0$.
+According to this model, the cumulative amount of drug released at time $t$ is given by:
+
+$$
+M_t = M_0 + M c \left(\frac{D t}{\pi \ell^2}\right)^n
+$$
+
+where:
+- $M_t (mg)$ is the cumulative absolute amount of drug released at time $t$
+- $M_0 (mg)$ is the initial amount of drug in the system. $M_0$ defaults to zero in this model.
+- $M (mg)$ is the entire releasable amount of drug
+- $D (\frac{cm^2}{s})$ is the drug diffusivity in the polymer carrier
+- $L (cm)$ is the half-thickness of a slab, or the radius of a cylinder or a sphere
+- $n$ is the release exponent
+- $c$ and $\ell$ depend on the geometry of the device:
+
+| Geometry | `geometry` | $c$ | $\ell$ |
+|----------|------------|-----|--------|
+| Slab     | 1          | 4   | $2L$   |
+| Cylinder | 2          | 4   | $L$    |
+| Sphere   | 3          | 6   | $L$    |
+
+⚠️ This model is based on the short-time solution, so it is valid only for the first 60% of the release, where $\frac{M_t - M_0}{M} < 0.6$.
+
+#### Applications
+1. Estimation of the drug diffusivity from release data
+2. Slab, cylindrical, and spherical devices
+3. Identification of the drug release mechanism
+
 ## Curve Fitting
 The models above calculate a release profile from known parameters. The `CurveFit` class does the opposite operation. It calculates the parameters of a model from measured experimental data. `CurveFit` uses the non-linear least squares method. This method decreases the difference between the measured release and the calculated release.
 
@@ -254,16 +284,17 @@ An $R^2$ value near 1 shows a good fit. A low value shows that the model does no
 
 You can fit all the models above. This table gives the name and the parameters of each model:
 
-| Model Name           | Parameters                 |
-|----------------------| -------------------------- |
-| `zero_order`         | `M0`, `k0`                 |
-| `first_order`        | `M0`, `k`                  |
-| `higuchi`            | `D`, `c0`, `cs`            |
-| `weibull`            | `M`, `a`, `b`              |
-| `hopfenberg`         | `M`, `k0`, `c0`, `a0`, `n` |
-| `quadratic`          | `M0`, `k1`, `k2`           |
-| `cubic`              | `M0`, `k1`, `k2`, `k3`     |
-| `korsmeyer_peppas_1` | `M0`, `k`, `n`             |
+| Model Name           | Parameters                           |
+|----------------------| ------------------------------------ |
+| `zero_order`         | `M0`, `k0`                           |
+| `first_order`        | `M0`, `k`                            |
+| `higuchi`            | `D`, `c0`, `cs`                      |
+| `weibull`            | `M`, `a`, `b`                        |
+| `hopfenberg`         | `M`, `k0`, `c0`, `a0`, `n`           |
+| `quadratic`          | `M0`, `k1`, `k2`                     |
+| `cubic`              | `M0`, `k1`, `k2`, `k3`               |
+| `korsmeyer_peppas_1` | `M0`, `k`, `n`                       |
+| `korsmeyer_peppas_2` | `M0`, `M`, `D`, `L`, `n`, `geometry` |
 
 The `fit` method starts from a value of 1 for each unknown parameter, and keeps all the parameters positive. If the result is not good, give your own values in the `initial_guess` and `bounds` arguments. These arguments contain only the unknown parameters. The `get_result` method gives the result of the last fit again.
 
@@ -276,9 +307,10 @@ The `fit` method returns a `FitResult` object, where:
 ### Known Parameters
 If you know the value of a parameter, give it in the `known_parameters` argument. Use the parameter names in the table above. `CurveFit` keeps these values constant and calculates only the other parameters.
 
-⚠️ All the parameters of a model cannot always be calculated from a release profile. Some models use a group of parameters only as one product or one ratio. Many different combinations of these parameters give the same value for this group. Thus, the fit has no unique solution, and the calculated values can be different from the true physical values. To prevent this problem, give at least **two** parameters of each group in the `known_parameters` argument. Two of the models have such a group:
+⚠️ All the parameters of a model cannot always be calculated from a release profile. Some models use a group of parameters only as one product or one ratio. Many different combinations of these parameters give the same value for this group. Thus, the fit has no unique solution, and the calculated values can be different from the true physical values. To prevent this problem, give at least **two** parameters of each group in the `known_parameters` argument. Three of the models have such a group:
 - The Higuchi model uses $D$, $c_0$ and $c_s$ only in the product $D(2c_0 - c_s)c_s$. Give two of these three parameters, for example `known_parameters={"c0": 1, "cs": 0.5}`.
 - The Hopfenberg model uses $k_0$, $c_0$ and $a_0$ only in the ratio $\frac{k_0}{c_0 a_0}$. Give two of these three parameters, and also the geometry factor $n$, for example `known_parameters={"c0": 0.0374, "a0": 3.51, "n": 2}`. Also, $n$ is always assumed to be known because the user should know the shape of the device.
+- The Korsmeyer-Peppas-2 model uses $M$, $D$ and $L$ only in the product $M \left(\frac{D}{L^2}\right)^n$. Give two of these three parameters, and also `geometry`, for example `known_parameters={"M": 1, "L": 0.5, "geometry": 1}`. Like $n$ in the Hopfenberg model, `geometry` is always assumed to be known.
 
 ### Applications
 1. Analysis of dissolution test data
@@ -365,6 +397,16 @@ model.plot(show=True)
 ```
 <img src="https://github.com/openscilab/drux/raw/main/otherfiles/korsmeyer_peppas_1_plot.png" alt="Korsmeyer-Peppas-1 Plot">
 
+### Korsmeyer-Peppas-2 Model
+
+```python
+from drux import KorsmeyerPeppas2Model
+model = KorsmeyerPeppas2Model(M=1, D=2e-5, L=0.5, n=0.45, geometry=1, M0=0)
+model.simulate(duration=7200, time_step=60)
+model.plot(show=True)
+```
+<img src="https://github.com/openscilab/drux/raw/main/otherfiles/korsmeyer_peppas_2_plot.png" alt="Korsmeyer-Peppas-2 Plot">
+
 ### Curve Fitting
 
 ```python
@@ -406,6 +448,7 @@ You can also join our discord server
 <blockquote>9- H. V. Chavda, M. S. Patel, and C. N. Patel, "Preparation and in vitro evaluation of guar gum based triple-layer matrix tablet of diclofenac sodium," <i>Research in Pharmaceutical Sciences</i>, vol. 7, no. 1, pp. 57–64, Jan. 2012.</blockquote>
 <blockquote>10- Y. Zhang, M. Huo, J. Zhou, A. Zou, W. Li, C. Yao, and S. Xie, "DDSolver: An add-in program for modeling and comparison of drug dissolution profiles," <i>The AAPS Journal</i>, vol. 12, no. 3, pp. 263–271, 2010.</blockquote>
 <blockquote>11- N. S. Heredia, K. Vizuete, M. Flores-Calero, K. Pazmiño V., F. Pilaquinga, B. Kumar, and A. Debut, "Comparative statistical analysis of the release kinetics models for nanoprecipitated drug delivery systems based on poly(lactic-co-glycolic acid)," <i>PLoS ONE</i>, vol. 17, no. 3, Art. no. e0264825, 2022.</blockquote>
+<blockquote>12- A. Elmas, G. Akyüz, A. Bergal, M. Andaç, and Ö. Andaç, "Mathematical modelling of drug release," <i>Research on Engineering Structures and Materials</i>, vol. 6, no. 4, pp. 327–350, 2020.</blockquote>
 
 
 ## Show your support
