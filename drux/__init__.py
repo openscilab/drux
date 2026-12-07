@@ -10,6 +10,7 @@ from .models import HopfenbergModel, HopfenbergParameters
 from .models import QuadraticModel, QuadraticParameters
 from .models import CubicModel, CubicParameters
 from .models import KorsmeyerPeppas1Model, KorsmeyerPeppas1Parameters
+from .models import KorsmeyerPeppas2Model, KorsmeyerPeppas2Parameters
 from .curve_fit import CurveFit, FitResult
 
 __version__ = DRUX_VERSION

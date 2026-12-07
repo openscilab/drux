@@ -10,3 +10,4 @@ from .hopfenberg import HopfenbergModel, HopfenbergParameters
 from .quadratic import QuadraticModel, QuadraticParameters
 from .cubic import CubicModel, CubicParameters
 from .korsmeyer_peppas_1 import KorsmeyerPeppas1Model, KorsmeyerPeppas1Parameters
+from .korsmeyer_peppas_2 import KorsmeyerPeppas2Model, KorsmeyerPeppas2Parameters
