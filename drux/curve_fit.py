@@ -17,6 +17,7 @@ from .models import (
     HiguchiModel,
     HopfenbergModel,
     KorsmeyerPeppas1Model,
+    KorsmeyerPeppas2Model,
     QuadraticModel,
     WeibullModel,
     ZeroOrderModel,
@@ -49,6 +50,7 @@ MODEL_CLASSES = {
     "quadratic": QuadraticModel,
     "cubic": CubicModel,
     "korsmeyer_peppas_1": KorsmeyerPeppas1Model,
+    "korsmeyer_peppas_2": KorsmeyerPeppas2Model,
 }
 
 

@@ -2,10 +2,10 @@
 
 from pytest import raises
 from numpy import isclose, array
-from math import exp, sqrt
+from math import exp, sqrt, pi
 from re import escape
 from drux import CurveFit, ZeroOrderModel, FirstOrderModel, HiguchiModel, WeibullModel, HopfenbergModel
-from drux import QuadraticModel, CubicModel, KorsmeyerPeppas1Model
+from drux import QuadraticModel, CubicModel, KorsmeyerPeppas1Model, KorsmeyerPeppas2Model
 
 TEST_CASE_NAME = "CurveFit tests"
 LONG_DURATION, LONG_TIME_STEP = 1000, 10
@@ -24,6 +24,9 @@ HOPFENBERG_M, HOPFENBERG_K0, HOPFENBERG_C0, HOPFENBERG_A0, HOPFENBERG_N = 1, 0.0
 QUADRATIC_M0, QUADRATIC_K1, QUADRATIC_K2 = 0.01, 0.1, 0.00005
 CUBIC_M0, CUBIC_K1, CUBIC_K2, CUBIC_K3 = 0.01, 0.1, 0.00005, 0.00000005
 KORSMEYER_PEPPAS_1_M0, KORSMEYER_PEPPAS_1_K, KORSMEYER_PEPPAS_1_N = 0.01, 0.1, 0.6
+KORSMEYER_PEPPAS_2_M0, KORSMEYER_PEPPAS_2_M, KORSMEYER_PEPPAS_2_D = 0.01, 1, 2e-5
+KORSMEYER_PEPPAS_2_L, KORSMEYER_PEPPAS_2_N, KORSMEYER_PEPPAS_2_GEOMETRY = 0.5, 0.45, 1
+KORSMEYER_PEPPAS_2_TIME = list(range(0, 7200 + 60, 60))
 
 ZERO_ORDER_RELEASE = [ZERO_ORDER_M0 + (ZERO_ORDER_K0 * t) for t in LONG_TIME]
 FIRST_ORDER_RELEASE = [FIRST_ORDER_M0 * (1 - exp(-FIRST_ORDER_K * t)) for t in LONG_TIME]
@@ -34,6 +37,10 @@ HOPFENBERG_RELEASE = [
 QUADRATIC_RELEASE = [QUADRATIC_M0 + (QUADRATIC_K1 * t) + (QUADRATIC_K2 * t**2) for t in LONG_TIME]
 CUBIC_RELEASE = [CUBIC_M0 + (CUBIC_K1 * t) + (CUBIC_K2 * t**2) + (CUBIC_K3 * t**3) for t in LONG_TIME]
 KORSMEYER_PEPPAS_1_RELEASE = [KORSMEYER_PEPPAS_1_M0 + (KORSMEYER_PEPPAS_1_K * t**KORSMEYER_PEPPAS_1_N) for t in LONG_TIME]
+KORSMEYER_PEPPAS_2_RELEASE = [
+    KORSMEYER_PEPPAS_2_M0 + KORSMEYER_PEPPAS_2_M * 4 *
+    (KORSMEYER_PEPPAS_2_D * t / (pi * (2 * KORSMEYER_PEPPAS_2_L)**2))**KORSMEYER_PEPPAS_2_N
+    for t in KORSMEYER_PEPPAS_2_TIME]
 
 # Zero-mean alternating perturbation, kept deterministic so that the fit is reproducible
 NOISE = [0.5 * (-1)**i for i in range(len(LONG_TIME))]
@@ -323,6 +330,46 @@ def test_korsmeyer_peppas_1_fit_with_known_parameters():
     assert result.parameters["M0"] == KORSMEYER_PEPPAS_1_M0
     assert isclose(result.parameters["k"], KORSMEYER_PEPPAS_1_K, rtol=RELATIVE_TOLERANCE)
     assert isclose(result.parameters["n"], KORSMEYER_PEPPAS_1_N, rtol=RELATIVE_TOLERANCE)
+    assert isclose(result.r_squared, 1.0, atol=ABSOLUTE_TOLERANCE)
+
+
+# geometry is the shape of the device, so it is known in every test; M and L are known, since M, D and L are only
+# identifiable as one group
+def test_korsmeyer_peppas_2_fit():
+    fitter = CurveFit(
+        model_name="korsmeyer_peppas_2",
+        time=KORSMEYER_PEPPAS_2_TIME,
+        release_profile=KORSMEYER_PEPPAS_2_RELEASE,
+        known_parameters={
+            "M": KORSMEYER_PEPPAS_2_M,
+            "L": KORSMEYER_PEPPAS_2_L,
+            "geometry": KORSMEYER_PEPPAS_2_GEOMETRY})
+    result = fitter.fit()
+    assert result.model_name == "korsmeyer_peppas_2"
+    assert result.parameters["M"] == KORSMEYER_PEPPAS_2_M
+    assert result.parameters["L"] == KORSMEYER_PEPPAS_2_L
+    assert result.parameters["geometry"] == KORSMEYER_PEPPAS_2_GEOMETRY
+    assert isclose(result.parameters["M0"], KORSMEYER_PEPPAS_2_M0, rtol=RELATIVE_TOLERANCE)
+    assert isclose(result.parameters["D"], KORSMEYER_PEPPAS_2_D, rtol=RELATIVE_TOLERANCE)
+    assert isclose(result.parameters["n"], KORSMEYER_PEPPAS_2_N, rtol=RELATIVE_TOLERANCE)
+    assert isclose(result.r_squared, 1.0, atol=ABSOLUTE_TOLERANCE)
+    assert isinstance(result.model, KorsmeyerPeppas2Model)
+
+
+def test_korsmeyer_peppas_2_fit_with_known_parameters():
+    fitter = CurveFit(
+        model_name="korsmeyer_peppas_2",
+        time=KORSMEYER_PEPPAS_2_TIME,
+        release_profile=KORSMEYER_PEPPAS_2_RELEASE,
+        known_parameters={
+            "M0": KORSMEYER_PEPPAS_2_M0,
+            "M": KORSMEYER_PEPPAS_2_M,
+            "L": KORSMEYER_PEPPAS_2_L,
+            "geometry": KORSMEYER_PEPPAS_2_GEOMETRY})
+    result = fitter.fit()
+    assert result.parameters["M0"] == KORSMEYER_PEPPAS_2_M0
+    assert isclose(result.parameters["D"], KORSMEYER_PEPPAS_2_D, rtol=RELATIVE_TOLERANCE)
+    assert isclose(result.parameters["n"], KORSMEYER_PEPPAS_2_N, rtol=RELATIVE_TOLERANCE)
     assert isclose(result.r_squared, 1.0, atol=ABSOLUTE_TOLERANCE)
 
 
