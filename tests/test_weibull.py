@@ -4,7 +4,7 @@ from pytest import raises
 from numpy import isclose
 from re import escape
 from math import exp
-from drux import WeibullModel
+from drux import WeibullModel, DruxValidationError
 
 TEST_CASE_NAME = "Weibull model tests"
 M, a, b = 1, 0.095, 0.7
@@ -20,13 +20,13 @@ def test_weibull_parameters():
 
 
 def test_invalid_parameters():
-    with raises(ValueError, match=escape("Entire releasable amount of drug (M) must be non-negative.")):
+    with raises(DruxValidationError, match=escape("Entire releasable amount of drug (M) must be non-negative.")):
         WeibullModel(M=-M, a=a, b=b).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Scale parameter (a) must be positive.")):
+    with raises(DruxValidationError, match=escape("Scale parameter (a) must be positive.")):
         WeibullModel(M=M, a=-a, b=b).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Shape parameter (b) must be positive.")):
+    with raises(DruxValidationError, match=escape("Shape parameter (b) must be positive.")):
         WeibullModel(M=M, a=a, b=-b).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
 
@@ -46,13 +46,13 @@ def test_weibull_simulation():  # Reference: https://www.mdpi.com/2073-4360/13/1
 def test_weibull_simulation_errors():
     model = WeibullModel(M=M, a=a, b=b)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=-100, time_step=10)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=100, time_step=-10)
 
-    with raises(ValueError, match="Time step cannot be greater than duration"):
+    with raises(DruxValidationError, match="Time step cannot be greater than duration"):
         model.simulate(duration=10, time_step=20)
 
 
@@ -83,13 +83,13 @@ def test_weibull_plot2():
 def test_weibull_plot_error():
     model = WeibullModel(M=M, a=a, b=b)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.plot()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.plot()
 
 
@@ -110,13 +110,13 @@ def test_weibull_release_rate():  # Reference: https://www.wolframalpha.com/inpu
 def test_weibull_release_rate_error():
     model = WeibullModel(M=M, a=a, b=b)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.get_release_rate()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.get_release_rate()
 
 
@@ -130,12 +130,12 @@ def test_weibull_time_for_release():  # Reference: https://www.wolframalpha.com/
 def test_weibull_time_for_release_error():
     model = WeibullModel(M=M, a=a, b=b)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.time_for_release(0.5)
     model.simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match="Target release must be non-negative."):
+    with raises(DruxValidationError, match="Target release must be non-negative."):
         model.time_for_release(-0.1)
 
-    with raises(ValueError, match="Target release exceeds maximum release of the simulated duration."):
+    with raises(DruxValidationError, match="Target release exceeds maximum release of the simulated duration."):
         model.time_for_release(model._release_profile[-1] + 0.1)
