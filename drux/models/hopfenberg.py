@@ -2,6 +2,7 @@
 """Drux Hopfenberg model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import (
     ERROR_INVALID_EROSION_CONSTANT,
     ERROR_INVALID_INITIAL_RADIUS,
@@ -81,12 +82,12 @@ class HopfenbergModel(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the Hopfenberg model."""
         if self._parameters.M < 0:
-            raise ValueError(ERROR_RELEASABLE_AMOUNT)
+            raise DruxValidationError(ERROR_RELEASABLE_AMOUNT)
         if self._parameters.k0 < 0:
-            raise ValueError(ERROR_INVALID_EROSION_CONSTANT)
+            raise DruxValidationError(ERROR_INVALID_EROSION_CONSTANT)
         if self._parameters.c0 <= 0:
-            raise ValueError(ERROR_INVALID_CONCENTRATION)
+            raise DruxValidationError(ERROR_INVALID_CONCENTRATION)
         if self._parameters.a0 <= 0:
-            raise ValueError(ERROR_INVALID_INITIAL_RADIUS)
+            raise DruxValidationError(ERROR_INVALID_INITIAL_RADIUS)
         if self._parameters.n not in (1, 2, 3):
-            raise ValueError(ERROR_INVALID_GEOMETRY_FACTOR)
+            raise DruxValidationError(ERROR_INVALID_GEOMETRY_FACTOR)

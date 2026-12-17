@@ -2,6 +2,7 @@
 """Drux Weibull model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import (
     ERROR_WEIBULL_SCALE_PARAMETER,
     ERROR_RELEASABLE_AMOUNT,
@@ -65,8 +66,8 @@ class WeibullModel(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the Weibull model."""
         if self._parameters.M < 0:
-            raise ValueError(ERROR_RELEASABLE_AMOUNT)
+            raise DruxValidationError(ERROR_RELEASABLE_AMOUNT)
         if self._parameters.a <= 0:
-            raise ValueError(ERROR_WEIBULL_SCALE_PARAMETER)
+            raise DruxValidationError(ERROR_WEIBULL_SCALE_PARAMETER)
         if self._parameters.b <= 0:
-            raise ValueError(ERROR_WEIBULL_SHAPE_PARAMETER)
+            raise DruxValidationError(ERROR_WEIBULL_SHAPE_PARAMETER)

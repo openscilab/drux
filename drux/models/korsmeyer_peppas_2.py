@@ -2,6 +2,7 @@
 """Drux Korsmeyer-Peppas-2 model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import (
     ERROR_KORSMEYER_PEPPAS_2_DIFFUSIVITY,
     ERROR_KORSMEYER_PEPPAS_2_LENGTH,
@@ -86,10 +87,10 @@ class KorsmeyerPeppas2Model(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the Korsmeyer-Peppas-2 model."""
         if self._parameters.D < 0:  # a negative base gives a complex power
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_2_DIFFUSIVITY)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_2_DIFFUSIVITY)
         if self._parameters.L == 0:  # division by zero
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_2_LENGTH)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_2_LENGTH)
         if self._parameters.n < 0:  # division by zero at t = 0
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_2_RELEASE_EXPONENT)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_2_RELEASE_EXPONENT)
         if self._parameters.geometry not in (1, 2, 3):  # the geometry selects the formula
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_2_GEOMETRY)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_2_GEOMETRY)

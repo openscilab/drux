@@ -2,6 +2,7 @@
 """Drux quadratic model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import ERROR_QUADRATIC_INITIAL_AMOUNT
 from dataclasses import dataclass
 
@@ -63,4 +64,4 @@ class QuadraticModel(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the quadratic model."""
         if self._parameters.M0 < 0:
-            raise ValueError(ERROR_QUADRATIC_INITIAL_AMOUNT)
+            raise DruxValidationError(ERROR_QUADRATIC_INITIAL_AMOUNT)
