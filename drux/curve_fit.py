@@ -22,6 +22,7 @@ from .models import (
     WeibullModel,
     ZeroOrderModel,
 )
+from .errors import DruxValidationError
 from .params import DEFAULT_BOUNDS, DEFAULT_INITIAL_GUESS
 from .messages import (
     ERROR_UNKNOWN_MODEL,
@@ -63,7 +64,7 @@ def _fit_value(value: Any, parameter_name: str, argument_name: str) -> float:
     :param argument_name: name of the fit argument, used in the error message
     """
     if not isinstance(value, Real) or isnan(value):
-        raise ValueError(ERROR_INVALID_FIT_VALUE.format(parameter_name=parameter_name, argument_name=argument_name))
+        raise DruxValidationError(ERROR_INVALID_FIT_VALUE.format(parameter_name=parameter_name, argument_name=argument_name))
     return float(value)
 
 
@@ -113,14 +114,14 @@ class CurveFit:
         :param known_parameters: parameter values to hold fixed instead of fitting
         """
         if model_name not in MODEL_CLASSES:
-            raise ValueError(ERROR_UNKNOWN_MODEL.format(model_name=model_name, available_models=sorted(MODEL_CLASSES)))
+            raise DruxValidationError(ERROR_UNKNOWN_MODEL.format(model_name=model_name, available_models=sorted(MODEL_CLASSES)))
 
         time = np.asarray(time, dtype=float)
         release_profile = np.asarray(release_profile, dtype=float)
         if time.shape != release_profile.shape:
-            raise ValueError(ERROR_TIME_RELEASE_LENGTH_MISMATCH)
+            raise DruxValidationError(ERROR_TIME_RELEASE_LENGTH_MISMATCH)
         if time.size < 2:
-            raise ValueError(ERROR_INSUFFICIENT_DATA_POINTS)
+            raise DruxValidationError(ERROR_INSUFFICIENT_DATA_POINTS)
 
         self._model_name = model_name
         self._model_class = MODEL_CLASSES[model_name]
@@ -131,13 +132,13 @@ class CurveFit:
 
         unknown_keys = sorted(set(self._known_parameters) - set(self._parameter_names))
         if unknown_keys:
-            raise ValueError(
+            raise DruxValidationError(
                 ERROR_UNKNOWN_FIT_PARAMETER.format(unknown_keys=unknown_keys, model_name=model_name, parameter_names=self._parameter_names)
             )
 
         self._free_parameters = [p for p in self._parameter_names if p not in self._known_parameters]
         if not self._free_parameters:
-            raise ValueError(ERROR_NO_FREE_PARAMETERS)
+            raise DruxValidationError(ERROR_NO_FREE_PARAMETERS)
 
         self._fit_result: Optional[FitResult] = None
 
@@ -172,15 +173,15 @@ class CurveFit:
         if values is None:
             return None
         if not isinstance(values, dict):
-            raise ValueError(ERROR_FIT_ARGUMENT_TYPE.format(argument_name=argument_name))
+            raise DruxValidationError(ERROR_FIT_ARGUMENT_TYPE.format(argument_name=argument_name))
 
         known_keys = sorted(set(values) & set(self._known_parameters))
         if known_keys:
-            raise ValueError(ERROR_KNOWN_FIT_ARGUMENT.format(known_keys=known_keys, argument_name=argument_name))
+            raise DruxValidationError(ERROR_KNOWN_FIT_ARGUMENT.format(known_keys=known_keys, argument_name=argument_name))
 
         unknown_keys = sorted(set(values) - set(self._free_parameters))
         if unknown_keys:
-            raise ValueError(
+            raise DruxValidationError(
                 ERROR_UNKNOWN_FIT_ARGUMENT.format(
                     unknown_keys=unknown_keys,
                     argument_name=argument_name,
@@ -190,7 +191,7 @@ class CurveFit:
 
         missing_keys = [name for name in self._free_parameters if name not in values]
         if missing_keys:
-            raise ValueError(
+            raise DruxValidationError(
                 ERROR_MISSING_FIT_ARGUMENT.format(
                     missing_keys=missing_keys,
                     argument_name=argument_name,
@@ -211,12 +212,12 @@ class CurveFit:
         try:
             low, high = bounds[name]
         except (TypeError, ValueError):
-            raise ValueError(ERROR_INVALID_FIT_BOUNDS.format(parameter_name=name))
+            raise DruxValidationError(ERROR_INVALID_FIT_BOUNDS.format(parameter_name=name))
 
         low = _fit_value(low, name, "bounds")
         high = _fit_value(high, name, "bounds")
         if low >= high:
-            raise ValueError(ERROR_FIT_BOUNDS_ORDER.format(parameter_name=name))
+            raise DruxValidationError(ERROR_FIT_BOUNDS_ORDER.format(parameter_name=name))
         return low, high
 
     def _parameter_guess(self, initial_guess: Optional[Dict[str, Any]], name: str, low: float, high: float) -> float:
@@ -234,7 +235,7 @@ class CurveFit:
 
         guess = _fit_value(initial_guess[name], name, "initial_guess")
         if not low <= guess <= high:
-            raise ValueError(ERROR_FIT_GUESS_OUT_OF_BOUNDS.format(parameter_name=name))
+            raise DruxValidationError(ERROR_FIT_GUESS_OUT_OF_BOUNDS.format(parameter_name=name))
         return guess
 
     def fit(
@@ -283,7 +284,7 @@ class CurveFit:
     def get_result(self) -> FitResult:
         """Return the most recent fit result."""
         if self._fit_result is None:
-            raise ValueError(ERROR_NO_FIT_RESULT)
+            raise DruxValidationError(ERROR_NO_FIT_RESULT)
         return self._fit_result
 
     def __repr__(self) -> str:

@@ -2,6 +2,7 @@
 """Drux zero-order model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import ERROR_ZERO_ORDER_RELEASE_RATE, ERROR_ZERO_ORDER_INITIAL_AMOUNT
 from dataclasses import dataclass
 
@@ -56,6 +57,6 @@ class ZeroOrderModel(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the zero-order model."""
         if self._parameters.M0 < 0:
-            raise ValueError(ERROR_ZERO_ORDER_INITIAL_AMOUNT)
+            raise DruxValidationError(ERROR_ZERO_ORDER_INITIAL_AMOUNT)
         if self._parameters.k0 < 0:
-            raise ValueError(ERROR_ZERO_ORDER_RELEASE_RATE)
+            raise DruxValidationError(ERROR_ZERO_ORDER_RELEASE_RATE)

@@ -4,7 +4,7 @@ from pytest import raises
 from numpy import isclose
 from math import pi
 from re import escape
-from drux import KorsmeyerPeppas2Model
+from drux import KorsmeyerPeppas2Model, DruxValidationError
 
 TEST_CASE_NAME = "Korsmeyer-Peppas-2 model tests"
 M0, M, D, L, n, geometry = 0.01, 1, 2e-5, 0.5, 0.45, 1
@@ -28,19 +28,19 @@ def test_korsmeyer_peppas_2_default_initial_amount():
 
 
 def test_invalid_parameters():
-    with raises(ValueError, match=escape("Diffusivity (D) must be non-negative.")):
+    with raises(DruxValidationError, match=escape("Diffusivity (D) must be non-negative.")):
         KorsmeyerPeppas2Model(M0=M0, M=M, D=-D, L=L, n=n, geometry=geometry).simulate(
             duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Half-thickness or radius (L) must not be zero.")):
+    with raises(DruxValidationError, match=escape("Half-thickness or radius (L) must not be zero.")):
         KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=0, n=n, geometry=geometry).simulate(
             duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Release exponent (n) must be non-negative.")):
+    with raises(DruxValidationError, match=escape("Release exponent (n) must be non-negative.")):
         KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=-n, geometry=geometry).simulate(
             duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Geometry (geometry) must be 1 (slab), 2 (cylinder), or 3 (sphere).")):
+    with raises(DruxValidationError, match=escape("Geometry (geometry) must be 1 (slab), 2 (cylinder), or 3 (sphere).")):
         KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=n, geometry=4).simulate(
             duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
@@ -92,13 +92,13 @@ def test_korsmeyer_peppas_2_full_release():  # D = 2e-5 cm^2/s, L = 0.5 cm and n
 def test_korsmeyer_peppas_2_simulation_errors():
     model = KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=n, geometry=geometry)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=-100, time_step=10)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=100, time_step=-10)
 
-    with raises(ValueError, match="Time step cannot be greater than duration"):
+    with raises(DruxValidationError, match="Time step cannot be greater than duration"):
         model.simulate(duration=10, time_step=20)
 
 
@@ -129,13 +129,13 @@ def test_korsmeyer_peppas_2_plot2():
 def test_korsmeyer_peppas_2_plot_error():
     model = KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=n, geometry=geometry)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.plot()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.plot()
 
 
@@ -152,13 +152,13 @@ def test_korsmeyer_peppas_2_release_rate():  # Reference: https://www.wolframalp
 def test_korsmeyer_peppas_2_release_rate_error():
     model = KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=n, geometry=geometry)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.get_release_rate()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.get_release_rate()
 
 
@@ -172,12 +172,12 @@ def test_korsmeyer_peppas_2_time_for_release():  # Reference: https://www.wolfra
 def test_korsmeyer_peppas_2_time_for_release_error():
     model = KorsmeyerPeppas2Model(M0=M0, M=M, D=D, L=L, n=n, geometry=geometry)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.time_for_release(0.5)
     model.simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match="Target release must be non-negative."):
+    with raises(DruxValidationError, match="Target release must be non-negative."):
         model.time_for_release(-0.1)
 
-    with raises(ValueError, match="Target release exceeds maximum release of the simulated duration."):
+    with raises(DruxValidationError, match="Target release exceeds maximum release of the simulated duration."):
         model.time_for_release(model._release_profile[-1] + 0.1)

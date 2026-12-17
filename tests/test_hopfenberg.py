@@ -3,7 +3,7 @@
 from pytest import raises
 from numpy import isclose
 from re import escape
-from drux import HopfenbergModel
+from drux import HopfenbergModel, DruxValidationError
 
 TEST_CASE_NAME = "Hopfenberg model tests"
 M, k0, c0, a0, n = 1, 0.00067, 0.0374, 3.51, 2
@@ -21,19 +21,19 @@ def test_hopfenberg_parameters():
 
 
 def test_invalid_parameters():
-    with raises(ValueError, match=escape("Entire releasable amount of drug (M) must be non-negative.")):
+    with raises(DruxValidationError, match=escape("Entire releasable amount of drug (M) must be non-negative.")):
         HopfenbergModel(M=-M, k0=k0, c0=c0, a0=a0, n=n).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Erosion rate constant (k0) must be non-negative")):
+    with raises(DruxValidationError, match=escape("Erosion rate constant (k0) must be non-negative")):
         HopfenbergModel(M=M, k0=-k0, c0=c0, a0=a0, n=n).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Initial drug concentration (c0) must be positive.")):
+    with raises(DruxValidationError, match=escape("Initial drug concentration (c0) must be positive.")):
         HopfenbergModel(M=M, k0=k0, c0=-c0, a0=a0, n=n).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Initial radius or half-thickness (a0) must be positive.")):
+    with raises(DruxValidationError, match=escape("Initial radius or half-thickness (a0) must be positive.")):
         HopfenbergModel(M=M, k0=k0, c0=c0, a0=-a0, n=n).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match=escape("Geometry factor (n) must be 1 (slab), 2 (cylinder), or 3 (sphere).")):
+    with raises(DruxValidationError, match=escape("Geometry factor (n) must be 1 (slab), 2 (cylinder), or 3 (sphere).")):
         HopfenbergModel(M=M, k0=k0, c0=c0, a0=a0, n=4).simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
 
@@ -54,13 +54,13 @@ def test_hopfenberg_simulation():  # Reference: https://pmc.ncbi.nlm.nih.gov/art
 def test_hopfenberg_simulation_errors():
     model = HopfenbergModel(M=M, k0=k0, c0=c0, a0=a0, n=n)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=-100, time_step=10)
 
-    with raises(ValueError, match="Duration and time step must be positive values"):
+    with raises(DruxValidationError, match="Duration and time step must be positive values"):
         model.simulate(duration=100, time_step=-10)
 
-    with raises(ValueError, match="Time step cannot be greater than duration"):
+    with raises(DruxValidationError, match="Time step cannot be greater than duration"):
         model.simulate(duration=10, time_step=20)
 
 
@@ -91,13 +91,13 @@ def test_hopfenberg_plot2():
 def test_hopfenberg_plot_error():
     model = HopfenbergModel(M=M, k0=k0, c0=c0, a0=a0, n=n)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.plot()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.plot()
 
 
@@ -119,13 +119,13 @@ def test_hopfenberg_release_rate():
 def test_hopfenberg_release_rate_error():
     model = HopfenbergModel(M=M, k0=k0, c0=c0, a0=a0, n=n)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.get_release_rate()
 
     model._time_points = [0]  # manually set time points to simulate error (TODO: it will be caught with prior errors)
     # manually set a too short profile to simulate error (TODO: it will be caught with prior errors)
     model._release_profile = [0.0]
-    with raises(ValueError, match="Release profile is too short to calculate release rate."):
+    with raises(DruxValidationError, match="Release profile is too short to calculate release rate."):
         model.get_release_rate()
 
 
@@ -140,12 +140,12 @@ def test_hopfenberg_time_for_release():
 def test_hopfenberg_time_for_release_error():
     model = HopfenbergModel(M=M, k0=k0, c0=c0, a0=a0, n=n)
 
-    with raises(ValueError, match=escape("No simulation data available. Run simulate() first.")):
+    with raises(DruxValidationError, match=escape("No simulation data available. Run simulate() first.")):
         model.time_for_release(0.5)
     model.simulate(duration=SIM_DURATION, time_step=SIM_TIME_STEP)
 
-    with raises(ValueError, match="Target release must be non-negative."):
+    with raises(DruxValidationError, match="Target release must be non-negative."):
         model.time_for_release(-0.1)
 
-    with raises(ValueError, match="Target release exceeds maximum release of the simulated duration."):
+    with raises(DruxValidationError, match="Target release exceeds maximum release of the simulated duration."):
         model.time_for_release(model._release_profile[-1] + 0.1)
