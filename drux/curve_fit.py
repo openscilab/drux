@@ -22,7 +22,7 @@ from .models import (
     WeibullModel,
     ZeroOrderModel,
 )
-from .errors import DruxError, DruxValidationError
+from .errors import DruxValidationError
 from .params import DEFAULT_BOUNDS, DEFAULT_INITIAL_GUESS
 from .messages import (
     ERROR_UNKNOWN_MODEL,
