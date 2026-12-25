@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from abc import ABC, abstractmethod
 from dataclasses import asdict
 from typing import Any, Optional
-
+from ..errors import DruxValidationError
 from ..messages import (
     ERROR_TARGET_RELEASE_RANGE,
     ERROR_DURATION_TIME_STEP_POSITIVE,
@@ -44,7 +44,7 @@ class DrugReleaseModel(ABC):
         """
         Validate model parameters.
 
-        Should raise ValueError if parameters are invalid.
+        Should raise DruxValidationError if parameters are invalid.
         """
         pass
 
@@ -72,14 +72,14 @@ class DrugReleaseModel(ABC):
         """
         Validate plotting process.
 
-        :raises ValueError: if simulation data is not available
-        :raises ValueError: if release profile is too short
+        :raises DruxValidationError: if simulation data is not available
+        :raises DruxValidationError: if release profile is too short
         """
         if self._time_points is None or self._release_profile is None:
-            raise ValueError(ERROR_NO_SIMULATION_DATA)
+            raise DruxValidationError(ERROR_NO_SIMULATION_DATA)
 
         if len(self._release_profile) < 2:
-            raise ValueError(ERROR_RELEASE_PROFILE_TOO_SHORT)
+            raise DruxValidationError(ERROR_RELEASE_PROFILE_TOO_SHORT)
         fig, ax = plt.subplots()
         return fig, ax
 
@@ -91,9 +91,9 @@ class DrugReleaseModel(ABC):
         :param time_step: time step for simulation (in seconds)
         """
         if duration <= 0 or time_step <= 0:
-            raise ValueError(ERROR_DURATION_TIME_STEP_POSITIVE)
+            raise DruxValidationError(ERROR_DURATION_TIME_STEP_POSITIVE)
         if time_step > duration:
-            raise ValueError(ERROR_TIME_STEP_GREATER_THAN_DURATION)
+            raise DruxValidationError(ERROR_TIME_STEP_GREATER_THAN_DURATION)
         self._time_points = np.arange(0, duration + time_step, time_step)
         self._validate_parameters()
         self._release_profile = self._get_release_profile()
@@ -138,10 +138,10 @@ class DrugReleaseModel(ABC):
     def get_release_rate(self) -> np.ndarray:
         """Calculate the instantaneous release rate (derivative of release profile)."""
         if self._time_points is None or self._release_profile is None:
-            raise ValueError(ERROR_NO_SIMULATION_DATA)
+            raise DruxValidationError(ERROR_NO_SIMULATION_DATA)
 
         if len(self._release_profile) < 2:
-            raise ValueError(ERROR_RELEASE_PROFILE_TOO_SHORT)
+            raise DruxValidationError(ERROR_RELEASE_PROFILE_TOO_SHORT)
 
         # Calculate the derivative of the release profile
         release_rate = np.gradient(self._release_profile, self._time_points)
@@ -153,18 +153,18 @@ class DrugReleaseModel(ABC):
 
         :param target_release: target release fraction (>= 0)
 
-        :raises ValueError: if target_release is negative
-        :raises ValueError: if simulation data is not available
-        :raises ValueError: if target_release exceeds maximum release
+        :raises DruxValidationError: if target_release is negative
+        :raises DruxValidationError: if simulation data is not available
+        :raises DruxValidationError: if target_release exceeds maximum release
         """
         if self._time_points is None or self._release_profile is None:
-            raise ValueError(ERROR_NO_SIMULATION_DATA)
+            raise DruxValidationError(ERROR_NO_SIMULATION_DATA)
 
         if target_release < 0:
-            raise ValueError(ERROR_TARGET_RELEASE_RANGE)
+            raise DruxValidationError(ERROR_TARGET_RELEASE_RANGE)
 
         if target_release > self._release_profile[-1]:
-            raise ValueError(ERROR_TARGET_RELEASE_EXCEEDS_MAX)
+            raise DruxValidationError(ERROR_TARGET_RELEASE_EXCEEDS_MAX)
 
         # Find first time point where release >= target
         idx = np.argmax(self._release_profile >= target_release)

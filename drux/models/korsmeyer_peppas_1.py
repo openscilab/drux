@@ -2,6 +2,7 @@
 """Drux Korsmeyer-Peppas-1 model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import (
     ERROR_KORSMEYER_PEPPAS_1_INITIAL_AMOUNT,
     ERROR_KORSMEYER_PEPPAS_1_RELEASE_RATE,
@@ -67,8 +68,8 @@ class KorsmeyerPeppas1Model(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the Korsmeyer-Peppas-1 model."""
         if self._parameters.M0 < 0:
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_1_INITIAL_AMOUNT)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_1_INITIAL_AMOUNT)
         if self._parameters.k < 0:
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_1_RELEASE_RATE)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_1_RELEASE_RATE)
         if self._parameters.n <= 0:
-            raise ValueError(ERROR_KORSMEYER_PEPPAS_1_RELEASE_EXPONENT)
+            raise DruxValidationError(ERROR_KORSMEYER_PEPPAS_1_RELEASE_EXPONENT)

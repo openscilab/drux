@@ -5,7 +5,7 @@ from numpy import isclose, array
 from math import exp, sqrt, pi
 from re import escape
 from drux import CurveFit, ZeroOrderModel, FirstOrderModel, HiguchiModel, WeibullModel, HopfenbergModel
-from drux import QuadraticModel, CubicModel, KorsmeyerPeppas1Model, KorsmeyerPeppas2Model
+from drux import QuadraticModel, CubicModel, KorsmeyerPeppas1Model, KorsmeyerPeppas2Model, DruxValidationError
 
 TEST_CASE_NAME = "CurveFit tests"
 LONG_DURATION, LONG_TIME_STEP = 1000, 10
@@ -74,16 +74,16 @@ def test_default_known_parameters():
 
 
 def test_invalid_parameters():
-    with raises(ValueError, match=escape("Unknown model 'not_a_model'. Available models: ")):
+    with raises(DruxValidationError, match=escape("Unknown model 'not_a_model'. Available models: ")):
         CurveFit(model_name="not_a_model", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE)
 
-    with raises(ValueError, match=escape("Time and release profile must have the same length.")):
+    with raises(DruxValidationError, match=escape("Time and release profile must have the same length.")):
         CurveFit(model_name="zero_order", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE[:-1])
 
-    with raises(ValueError, match=escape("At least 2 data points are required for fitting.")):
+    with raises(DruxValidationError, match=escape("At least 2 data points are required for fitting.")):
         CurveFit(model_name="zero_order", time=[0], release_profile=[ZERO_ORDER_M0])
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Unknown parameter(s) ['a', 'b'] for model 'zero_order'. Valid parameters: ['M0', 'k0'].")):
         CurveFit(
             model_name="zero_order",
@@ -91,7 +91,7 @@ def test_invalid_parameters():
             release_profile=ZERO_ORDER_RELEASE,
             known_parameters={"a": WEIBULL_A, "b": WEIBULL_B})
 
-    with raises(ValueError, match=escape("All parameters are known; there is nothing left to fit.")):
+    with raises(DruxValidationError, match=escape("All parameters are known; there is nothing left to fit.")):
         CurveFit(
             model_name="zero_order",
             time=LONG_TIME,
@@ -424,11 +424,11 @@ def test_fit_invalid_arguments():
         release_profile=ZERO_ORDER_RELEASE,
         known_parameters={"M0": ZERO_ORDER_M0})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Unknown parameter(s) ['a'] in 'initial_guess' for model 'zero_order'. Free parameters: ['k0'].")):
         fitter.fit(initial_guess={"a": WEIBULL_A})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Parameter(s) ['M0'] in 'bounds' are known, so they are not fitted.")):
         fitter.fit(bounds={"M0": (1e-10, 1.0)})
 
@@ -436,11 +436,11 @@ def test_fit_invalid_arguments():
 def test_fit_incomplete_arguments():
     fitter = CurveFit(model_name="zero_order", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE)
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Missing parameter(s) ['k0'] in 'initial_guess'. Give a value for every free parameter: ['M0', 'k0'].")):
         fitter.fit(initial_guess={"M0": ZERO_ORDER_M0})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Missing parameter(s) ['M0', 'k0'] in 'bounds'. Give a value for every free parameter: ['M0', 'k0'].")):
         fitter.fit(bounds={})
 
@@ -448,11 +448,11 @@ def test_fit_incomplete_arguments():
 def test_fit_argument_type():  # the sequence form of the arguments is not accepted
     fitter = CurveFit(model_name="zero_order", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE)
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "'initial_guess' must be a dictionary that maps parameter names to values.")):
         fitter.fit(initial_guess=[ZERO_ORDER_M0, ZERO_ORDER_K0])
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "'bounds' must be a dictionary that maps parameter names to values.")):
         fitter.fit(bounds=([1e-10, 1e-10], [1.0, 1.0]))
 
@@ -461,27 +461,27 @@ def test_fit_invalid_values():
     fitter = CurveFit(model_name="zero_order", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE)
     valid_bounds = {"M0": (1e-10, 1.0), "k0": (1e-10, 1.0)}
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Bounds of parameter 'k0' must be a (lower, upper) pair of real numbers.")):
         fitter.fit(bounds={"M0": (1e-10, 1.0), "k0": ZERO_ORDER_K0})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Bounds of parameter 'k0' must be a (lower, upper) pair of real numbers.")):
         fitter.fit(bounds={"M0": (1e-10, 1.0), "k0": (1e-10, 1.0, 2.0)})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Value of parameter 'k0' in 'bounds' must be a real number.")):
         fitter.fit(bounds={"M0": (1e-10, 1.0), "k0": (1e-10, "1.0")})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Lower bound of parameter 'k0' must be less than its upper bound.")):
         fitter.fit(bounds={"M0": (1e-10, 1.0), "k0": (1.0, 1e-10)})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Value of parameter 'M0' in 'initial_guess' must be a real number.")):
         fitter.fit(initial_guess={"M0": None, "k0": ZERO_ORDER_K0})
 
-    with raises(ValueError, match=escape(
+    with raises(DruxValidationError, match=escape(
             "Initial guess of parameter 'k0' must be between its bounds.")):
         fitter.fit(initial_guess={"M0": ZERO_ORDER_M0, "k0": 2.0}, bounds=valid_bounds)
 
@@ -535,5 +535,5 @@ def test_get_result():
 def test_get_result_error():
     fitter = CurveFit(model_name="zero_order", time=LONG_TIME, release_profile=ZERO_ORDER_RELEASE)
 
-    with raises(ValueError, match=escape("No fit result available. Run fit() first.")):
+    with raises(DruxValidationError, match=escape("No fit result available. Run fit() first.")):
         fitter.get_result()

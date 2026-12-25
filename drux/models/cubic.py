@@ -2,6 +2,7 @@
 """Drux cubic model implementation."""
 
 from .base_model import DrugReleaseModel
+from ..errors import DruxValidationError
 from ..messages import ERROR_CUBIC_INITIAL_AMOUNT
 from dataclasses import dataclass
 
@@ -67,4 +68,4 @@ class CubicModel(DrugReleaseModel):
     def _validate_parameters(self) -> None:
         """Validate the parameters of the cubic model."""
         if self._parameters.M0 < 0:
-            raise ValueError(ERROR_CUBIC_INITIAL_AMOUNT)
+            raise DruxValidationError(ERROR_CUBIC_INITIAL_AMOUNT)
